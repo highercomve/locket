@@ -138,7 +138,8 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-latest
+    # Fork pull requests run on GitHub's runner, never on the self-hosted Mac.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'macos-latest' || 'm1-pantacor' }}
     env:
       V: ${{ needs.version.outputs.version }}
     steps:
