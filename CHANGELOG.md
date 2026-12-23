@@ -4,6 +4,18 @@ All notable changes to Locket. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## 0.2.3 - 2026-12-23
+
+### Added
+
+- **Copy value** copies a desktop variable's value to the clipboard while
+  the value stays masked.
+
+### Changed
+
+- **Copy name**, **Copy value**, **Edit**, and **Delete** use compact icons
+  with tooltips and accessible labels.
+
 ## 0.2.2 - 2026-11-09
 
 ### Added

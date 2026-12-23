@@ -151,21 +151,32 @@ fn rowClick(e: *ui.Engine, node: i64) !bool {
         try render(e);
         return true;
     }
-    if (hit.local == st.SecretRow.id("copy", 0)) return copyName(e, name);
+    if (hit.local == st.SecretRow.id("copy", 0)) return copyText(e, name, name, "Copied {s}");
+    if (hit.local == st.SecretRow.id("copy-value", 0)) return copyValue(e, name);
     if (hit.local == st.SecretRow.id("edit", 0)) return openEditor(e, name);
     if (hit.local == st.SecretRow.id("delete", 0)) return askDelete(e, .secret, name);
     return false;
 }
 
-/// Copies a variable's name (never its value) to the clipboard.
-fn copyName(e: *ui.Engine, name: []const u8) !bool {
-    oriel.clipboard.writeText(name) catch |err| {
+fn copyValue(e: *ui.Engine, name: []const u8) !bool {
+    const project = s.project orelse return false;
+    const workspace = s.workspace orelse return false;
+    var arena = std.heap.ArenaAllocator.init(e.gpa);
+    defer arena.deinit();
+    var v = try snapshot(arena.allocator());
+    defer v.close();
+    const value = v.secret(project, workspace, name) orelse return error.NotFound;
+    return copyText(e, value, name, "Copied value for {s}");
+}
+
+fn copyText(e: *ui.Engine, text: []const u8, name: []const u8, comptime message: []const u8) bool {
+    oriel.clipboard.writeText(text) catch |err| {
         var buf: [96]u8 = undefined;
         status(e, std.fmt.bufPrint(&buf, "Couldn't copy: {s}", .{@errorName(err)}) catch "Couldn't copy.");
         return true;
     };
     var buf: [192]u8 = undefined;
-    status(e, std.fmt.bufPrint(&buf, "Copied {s}", .{name}) catch "Copied.");
+    status(e, std.fmt.bufPrint(&buf, message, .{name}) catch "Copied.");
     return true;
 }
 

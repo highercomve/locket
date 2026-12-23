@@ -45,7 +45,7 @@ pub fn build(b: *std.Build) void {
         .media_server = false,
         .global_shortcut = false,
         .input = false,
-        // Copying a variable's name (src/desktop/app.zig: copyName).
+        // Copying variable names and values from the desktop app.
         .clipboard = true,
     });
 
